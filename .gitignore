@@ -1,0 +1,3 @@
+.venv/
+data/samples/
+__pycache__/
