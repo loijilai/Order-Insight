@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    create_engine, MetaData, Table, Column, Integer, String, Date, ForeignKey, Numeric)
+    create_engine, MetaData, Table, Column, Integer, String, Date, ForeignKey, Numeric, Text, Boolean, CheckConstraint)
 
 engine = create_engine("sqlite+pysqlite:///./order.db", echo=True)
 
@@ -9,44 +9,58 @@ metadata_obj = MetaData()
 orders = Table(
     "orders",
     metadata_obj,
-    Column("order_id", Integer, primary_key=True),
+    Column("order_id", Integer, primary_key=True, nullable=False),
     # shipping details
-    Column("ship_name", String),
-    Column("ship_address", String),
-    Column("ship_city", String),
-    Column("ship_region", String),
-    Column("ship_postal_code", String),
-    Column("ship_country", String),
+    Column("ship_name", String, nullable=False),
+    Column("ship_address", String, nullable=False),
+    Column("ship_city", String, nullable=False),
+    Column("ship_region", String, nullable=True), # 有些國家沒有region
+    Column("ship_postal_code", String, nullable=True), # 有些地方沒郵遞區號
+    Column("ship_country", String, nullable=False),
 
     # customer details
-    Column("customer_id", String),
-    Column("customer_name", String),
+    Column("customer_id", String, nullable=False),
+    Column("customer_name", String, nullable=False),
 
     # employee details
-    Column("employee_name", String),
+    Column("employee_name", String, nullable=False),
 
     # shipper details
-    Column("shipper_id", Integer),
-    Column("shipper_name", String),
+    Column("shipper_id", Integer, nullable=False),
+    Column("shipper_name", String, nullable=False),
 
     # order details
-    Column("order_date", Date),
-    Column("shipped_date", Date),
+    Column("order_date", Date, nullable=False),
+    Column("shipped_date", Date, nullable=True), # 尚未出貨時允許NULL
+
 
     # total price
-    Column("total_price", Numeric)
+    Column("total_price", Numeric, nullable=False),
+
+    CheckConstraint("total_price >= 0", name="ck_orders_total_nonneg"),
 )
 
 # order item table
 order_items = Table(
     "order_items",
     metadata_obj,
-    Column("order_id", ForeignKey("orders.order_id"), primary_key=True),
-    Column("line_no", Integer, primary_key=True),
-    Column("quantity", Integer),
-    Column("unit_price", Numeric)
+    Column("order_id", ForeignKey("orders.order_id"), primary_key=True, nullable=False),
+    Column("line_no", Integer, primary_key=True, nullable=False),
+    Column("quantity", Integer, nullable=False),
+    Column("unit_price", Numeric, nullable=False),
+    CheckConstraint("line_no > 0", name="ck_items_lno_pos"),
+    CheckConstraint("quantity > 0", name="ck_items_qty_pos"),
+    CheckConstraint("unit_price >= 0", name="ck_items_price_nonneg"),
 )
 
-# TODO: error table
+ingest_sources = Table(
+    "ingest_sources",
+    metadata_obj,
+    Column("source_id", Integer, primary_key=True, autoincrement=True),
+    Column("filename", String, nullable=False),
+    Column("raw_text", Text),
+    Column("parse_json", Text),
+    Column("parsed_ok", Boolean, default=None)
+)
 
 metadata_obj.create_all(engine)
