@@ -3,6 +3,7 @@ from datetime import date
 
 class OrderItem(BaseModel):
     line_no: int = Field(..., gt=0, description="The line number")
+    product_name: str = Field(..., description="Product name")
     quantity: int = Field(..., gt=0, description="The quantity must be > 0")
     unit_price: float = Field(..., ge=0, description="The unit price must be >= 0")
 

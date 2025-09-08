@@ -46,6 +46,7 @@ order_items = Table(
     metadata_obj,
     Column("order_id", ForeignKey("orders.order_id"), primary_key=True, nullable=False),
     Column("line_no", Integer, primary_key=True, nullable=False),
+    Column("product_name", String, nullable=False),
     Column("quantity", Integer, nullable=False),
     Column("unit_price", Numeric, nullable=False),
     CheckConstraint("line_no > 0", name="ck_items_lno_pos"),
