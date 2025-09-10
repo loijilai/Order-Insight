@@ -1,7 +1,12 @@
+import os
+from dotenv import load_dotenv
+from pathlib import Path
 from sqlalchemy import (
     create_engine, MetaData, Table, Column, Integer, String, Date, ForeignKey, Numeric, Text, Boolean, CheckConstraint)
 
-engine = create_engine("sqlite+pysqlite:///./order.db", echo=True)
+load_dotenv()
+BASE_DIR = Path(os.getenv("DATABASE_URL"))
+engine = create_engine(f"sqlite+pysqlite:///{BASE_DIR}", echo=True)
 
 metadata_obj = MetaData()
 
