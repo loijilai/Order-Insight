@@ -5,9 +5,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 import re
 
-from models import Order
-from extractor import extract_data_from_pdf
-from crud.orders import store_order_to_db, get_order_from_db
+from app.models import Order
+from app.extractor import extract_data_from_pdf
+from app.crud.orders import insert_order, fetch_order_by_id, fetch_all_orders
 
 app = FastAPI()
 
@@ -46,10 +46,14 @@ async def upload_order(file: UploadFile):
         shutil.copyfileobj(file.file, save_file)
 
     data:dict = extract_data_from_pdf(save_file_path)
-    order:Order = store_order_to_db(data)
+    order:Order = insert_order(data)
 
     return order
 
 @app.get("/orders/{order_id}", response_model=Order)
 def get_order_by_id(order_id: int):
-    return get_order_from_db(order_id)
+    return fetch_order_by_id(order_id)
+
+@app.get("/orders", response_model=list[Order])
+def list_orders():
+    return fetch_all_orders()
