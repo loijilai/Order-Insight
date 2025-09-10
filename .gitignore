@@ -1,3 +1,7 @@
 .venv/
-data/samples/
 __pycache__/
+CompanyDocuments
+.vscode/
+.env
+order.db
+data/raw/
