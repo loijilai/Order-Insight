@@ -4,6 +4,7 @@ import requests
 from io import BytesIO
 import base64
 import random
+from config import BACKEND_URL, SAMPLE_PDF_URL
 
 def show_result(response):
     if response.status_code == 200:
@@ -43,9 +44,9 @@ if col.button("Get One"):
     st.session_state.show_submit = True
     st.session_state.submitted = False
 
-    order_id = random.randint(10248, 11069)
+    order_id = random.randint(10248, 10258)
     filename = f"order_{order_id}.pdf"
-    with open(f"CompanyDocuments/Shipping orders/{filename}", "rb") as f:
+    with open(f"{SAMPLE_PDF_URL}/{filename}", "rb") as f:
         st.session_state["file_bytes"] = f.read()
         st.session_state["filename"] = filename
     st.success(f"✅ Example file loaded: **{filename}**")
@@ -56,7 +57,7 @@ if st.session_state.show_submit and not st.session_state.submitted:
         <iframe src="data:application/pdf;base64,{base64_pdf}"
                 width="700" height="500" type="application/pdf"></iframe>
     """, unsafe_allow_html=True)
-    submit_clicked = col.button("Submit")
+    submit_clicked = col.button("Submit to API")
     if submit_clicked:
         st.session_state.show_submit = False
         st.session_state.submitted = True
@@ -69,7 +70,7 @@ if st.session_state.submitted:
                 BytesIO(st.session_state["file_bytes"]),
                 "application/pdf")
     }
-    response = requests.post("http://localhost:8000/uploadfile/", files=files)
+    response = requests.post(f'{BACKEND_URL}/uploadfile', files=files)
     show_result(response)
 
 st.divider()

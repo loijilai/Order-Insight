@@ -1,9 +1,8 @@
 from fastapi import FastAPI, UploadFile, HTTPException, status
 import os
 import shutil
-from pathlib import Path
-from dotenv import load_dotenv
 import re
+from config import APP_ROOT
 
 from app.models import Order
 from app.extractor import extract_data_from_pdf
@@ -11,17 +10,13 @@ from app.crud.orders import insert_order, fetch_order_by_id, fetch_all_orders
 
 app = FastAPI()
 
-load_dotenv()
-
-BASE_DIR = Path(os.getenv("APP_ROOT"))
-
 @app.get('/health')
 def health_check():
     return {"status": "ok"}
 
 @app.post("/uploadfile", response_model=Order)
 async def upload_order(file: UploadFile):
-    save_dir = os.path.join(BASE_DIR, "data", "raw")
+    save_dir = os.path.join(APP_ROOT, "data", "raw")
     os.makedirs(save_dir, exist_ok=True)
 
     # Basic Validation: filename

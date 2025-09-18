@@ -1,12 +1,8 @@
-import os
-from dotenv import load_dotenv
-from pathlib import Path
 from sqlalchemy import (
     create_engine, MetaData, Table, Column, Integer, String, Date, ForeignKey, Numeric, Text, Boolean, CheckConstraint)
+from config import DATABASE_URL
 
-load_dotenv()
-BASE_DIR = Path(os.getenv("DATABASE_URL"))
-engine = create_engine(f"sqlite+pysqlite:///{BASE_DIR}", echo=True)
+engine = create_engine(DATABASE_URL, echo=True)
 
 metadata_obj = MetaData()
 
