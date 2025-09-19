@@ -72,6 +72,7 @@ if st.session_state.submitted:
     }
     response = requests.post(f'{BACKEND_URL}/uploadfile', files=files)
     show_result(response)
+    st.session_state.submitted = False
 
 st.divider()
 st.write("""
