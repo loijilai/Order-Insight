@@ -5,3 +5,4 @@ CompanyDocuments
 .env
 order.db
 data/raw/
+order-insight-key-pair.pem
