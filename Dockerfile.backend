@@ -11,9 +11,7 @@ COPY data/raw /code/data/raw
 COPY ./app /code/app
 COPY ./order.db /code/order.db
 COPY ./config.py /code/config.py
-COPY ./wait-for-it.sh /code/wait-for-it.sh
-RUN chmod +x ./wait-for-it.sh
 
 EXPOSE 80
 
-CMD ["./wait-for-it.sh", "fastapi", "run", "app/main.py", "--port", "80"]
+CMD ["fastapi", "run", "app/main.py", "--port", "80"]
