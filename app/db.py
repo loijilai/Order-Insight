@@ -1,5 +1,7 @@
+import time
 from sqlalchemy import (
     create_engine, MetaData, Table, Column, Integer, String, Date, ForeignKey, Numeric, Text, Boolean, CheckConstraint)
+from sqlalchemy.exc import OperationalError
 from config import DATABASE_URL
 
 engine = create_engine(DATABASE_URL, echo=True)
@@ -65,4 +67,15 @@ ingest_sources = Table(
     Column("parsed_ok", Boolean, default=None)
 )
 
-metadata_obj.create_all(engine)
+max_retries = 5
+retry_delay = 2
+for attempt in range(max_retries):
+    try:
+        metadata_obj.create_all(engine)
+    except OperationalError as e:
+        print(f"❌ DB not ready (attempt {attempt+1}/{max_retries}): {e}")
+        time.sleep(retry_delay)
+    else:
+        break
+else:
+    raise RuntimeError("Database connection failed after retries")
