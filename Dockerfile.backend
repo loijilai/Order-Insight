@@ -9,7 +9,6 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 COPY .env /code/.env
 COPY data/raw /code/data/raw
 COPY ./app /code/app
-COPY ./order.db /code/order.db
 COPY ./config.py /code/config.py
 
 EXPOSE 80
