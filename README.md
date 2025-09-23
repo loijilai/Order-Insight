@@ -2,6 +2,8 @@
 
 ## Introduction
 
+[Try the demo site](http://3.26.150.220/)
+
 ### Problem
 
 1. 企業營運產生大量 PDF 訂單
